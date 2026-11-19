@@ -304,29 +304,16 @@ app.get('/pgrecords', async (req, res) => {
     try {
 
         const result = await pool.query(`
-            SELECT
-                work_date,
-                entrata,
-                uscita,
-                sede,
-                note
+            SELECT *
             FROM workhours
             ORDER BY work_date
         `);
 
-        const records = result.rows.map(row => ({
-            date: row.work_date.toISOString().split('T')[0],
-            entrata: row.entrata,
-            uscita: row.uscita,
-            sede: row.sede,
-            note: row.note || ''
-        }));
-
-        res.json(records);
+        res.json(result.rows);
 
     } catch (err) {
 
-        console.error('Errore lettura PostgreSQL:', err);
+        console.error(err);
 
         res.status(500).json({
             success: false,
