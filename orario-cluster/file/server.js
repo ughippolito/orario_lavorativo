@@ -169,12 +169,46 @@ app.post('/save', (req, res) => {
 });
 
 // ===================== MOSTRA RECORD =====================
-app.get('/records', (req, res) => {
-    if (fs.existsSync(DATA_FILE)) {
-        res.send(fs.readFileSync(DATA_FILE));
-    } else {
+app.get('/records', async (req, res) => {
+
+    try {
+
+        if (STORAGE_MODE === 'postgres') {
+
+            const result = await pool.query(`
+                SELECT
+                    TO_CHAR(work_date, 'YYYY-MM-DD') AS date,
+                    entrata,
+                    uscita,
+                    sede,
+                    COALESCE(note, '') AS note
+                FROM workhours
+                ORDER BY work_date
+            `);
+
+            return res.json(result.rows);
+
+        }
+
+        if (fs.existsSync(DATA_FILE)) {
+
+            return res.send(fs.readFileSync(DATA_FILE));
+
+        }
+
         res.send([]);
+
+    } catch (err) {
+
+        console.error('Errore lettura records:', err);
+
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+
     }
+
 });
 
 // ===================== CANCELLA TUTTI I RECORD =====================
