@@ -10,7 +10,7 @@ const pool = new Pool({
     port: 5432,
     database: 'postgres',
     user: 'postgres',
-    password: 'LA_PASSWORD_CHE_HAI_RECUPERATO'
+    password: 'N6MaaRJ5MEbpEfhKQNgEbLWk'
 });
 
 const app = express();
