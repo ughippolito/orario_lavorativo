@@ -278,27 +278,88 @@ app.post('/clear', (req, res) => {
     });
 });
 
-// ===================== CANCELLA RECORD SINGOLO =====================
-app.delete('/delete/:date', (req, res) => {
+// ===================== CANCELLA RECORD =====================
+app.delete('/delete/:date', async (req, res) => {
 
-    backupDataFile();
+    try {
 
-    const targetDate = req.params.date;
+        const targetDate = req.params.date;
 
-    if (!fs.existsSync(DATA_FILE)) {
-        return res.status(404).json({ success: false, message: 'Nessun record trovato' });
+        // ======= MODALITÀ POSTGRESQL =======
+        if (STORAGE_MODE === 'postgres') {
+
+            const result = await pool.query(`
+                DELETE FROM workhours
+                WHERE work_date = $1
+            `, [targetDate]);
+
+            if (result.rowCount === 0) {
+
+                return res.status(404).json({
+                    success: false,
+                    message: 'Record non trovato'
+                });
+
+            }
+
+            return res.json({
+                success: true
+            });
+
+        }
+
+        // ======= MODALITÀ JSON =======
+
+        backupDataFile();
+
+        if (!fs.existsSync(DATA_FILE)) {
+
+            return res.status(404).json({
+                success: false,
+                message: 'Nessun record trovato'
+            });
+
+        }
+
+        let records = JSON.parse(
+            fs.readFileSync(DATA_FILE)
+        );
+
+        const newRecords =
+            records.filter(r => r.date !== targetDate);
+
+        if (newRecords.length === records.length) {
+
+            return res.status(404).json({
+                success: false,
+                message: 'Record non trovato'
+            });
+
+        }
+
+        fs.writeFileSync(
+            DATA_FILE,
+            JSON.stringify(newRecords, null, 2)
+        );
+
+        res.json({
+            success: true
+        });
+
+    } catch (err) {
+
+        console.error(
+            'Errore cancellazione record:',
+            err
+        );
+
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+
     }
 
-    let records = JSON.parse(fs.readFileSync(DATA_FILE));
-    const newRecords = records.filter(r => r.date !== targetDate);
-
-    if (newRecords.length === records.length) {
-        return res.status(404).json({ success: false, message: 'Record non trovato' });
-    }
-
-    fs.writeFileSync(DATA_FILE, JSON.stringify(newRecords, null, 2));
-
-    res.json({ success: true });
 });
 
 // ========================= BACKUP RESTORE ===========================
