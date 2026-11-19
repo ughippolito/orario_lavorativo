@@ -304,7 +304,12 @@ app.get('/pgrecords', async (req, res) => {
     try {
 
         const result = await pool.query(`
-            SELECT *
+            SELECT
+                TO_CHAR(work_date, 'YYYY-MM-DD') AS date,
+                entrata,
+                uscita,
+                sede,
+                COALESCE(note, '') AS note
             FROM workhours
             ORDER BY work_date
         `);
@@ -313,7 +318,7 @@ app.get('/pgrecords', async (req, res) => {
 
     } catch (err) {
 
-        console.error(err);
+        console.error('Errore lettura PostgreSQL:', err);
 
         res.status(500).json({
             success: false,
