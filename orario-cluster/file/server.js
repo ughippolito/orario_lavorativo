@@ -7,6 +7,11 @@ const bodyParser = require('body-parser');
 
 const { Pool } = require('pg');
 
+const STORAGE_MODE =
+    process.env.STORAGE_MODE || 'json';
+
+console.log(`📦 Modalità storage: ${STORAGE_MODE}`);
+
 const pool = new Pool({
     host: 'postgres-postgresql.postgres.svc.cluster.local',
     port: 5432,
