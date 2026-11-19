@@ -141,33 +141,88 @@ function pushDataToGitHub() {
 }
 
 // ===================== SALVA / AGGIORNA RECORD =====================
-app.post('/save', (req, res) => {
-		
-	rotateYearIfNeeded();
+app.post('/save', async (req, res) => {
 
-    const record = req.body;
-    let records = [];
+    try {
 
-    if (fs.existsSync(DATA_FILE)) {
-        records = JSON.parse(fs.readFileSync(DATA_FILE));
+        const record = req.body;
+
+        if (STORAGE_MODE === 'postgres') {
+
+            await pool.query(`
+                INSERT INTO workhours
+                (
+                    work_date,
+                    entrata,
+                    uscita,
+                    sede,
+                    note
+                )
+                VALUES ($1,$2,$3,$4,$5)
+
+                ON CONFLICT (work_date)
+                DO UPDATE SET
+                    entrata = EXCLUDED.entrata,
+                    uscita  = EXCLUDED.uscita,
+                    sede    = EXCLUDED.sede,
+                    note    = EXCLUDED.note
+            `,
+            [
+                record.date,
+                record.entrata,
+                record.uscita,
+                record.sede,
+                record.note
+            ]);
+
+            return res.json({
+                success: true
+            });
+
+        }
+
+        // ======= modalità JSON =======
+
+        rotateYearIfNeeded();
+
+        let records = [];
+
+        if (fs.existsSync(DATA_FILE)) {
+            records = JSON.parse(fs.readFileSync(DATA_FILE));
+        }
+
+        const index =
+            records.findIndex(r => r.date === record.date);
+
+        if (index !== -1) {
+            records[index] = record;
+        } else {
+            records.push(record);
+        }
+
+        fs.writeFileSync(
+            DATA_FILE,
+            JSON.stringify(records, null, 2)
+        );
+
+        backupDataFile();
+
+        res.json({
+            success: true
+        });
+
+    } catch (err) {
+
+        console.error(err);
+
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+
     }
 
-    const index = records.findIndex(r => r.date === record.date);
-    if (index !== -1) {
-        records[index] = record;
-    } else {
-        records.push(record);
-    }
-
-    fs.writeFileSync(DATA_FILE, JSON.stringify(records, null, 2));
-
-    res.json({ success: true });
-
-    backupDataFile();
-	
-	
 });
-
 // ===================== MOSTRA RECORD =====================
 app.get('/records', async (req, res) => {
 
