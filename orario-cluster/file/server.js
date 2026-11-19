@@ -296,6 +296,45 @@ app.get('/dbtest', async (req, res) => {
 
 });
 
+// ===================== RECORDS DA POSTGRESQL =====================
+app.get('/pgrecords', async (req, res) => {
+
+    try {
+
+        const result = await pool.query(`
+            SELECT
+                work_date,
+                entrata,
+                uscita,
+                sede,
+                note
+            FROM workhours
+            ORDER BY work_date
+        `);
+
+        const records = result.rows.map(row => ({
+            date: row.work_date.toISOString().split('T')[0],
+            entrata: row.entrata,
+            uscita: row.uscita,
+            sede: row.sede,
+            note: row.note || ''
+        }));
+
+        res.json(records);
+
+    } catch (err) {
+
+        console.error('Errore lettura PostgreSQL:', err);
+
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+
+    }
+
+});
+
 app.listen(PORT, () => {
     console.log(`🚀 Server in esecuzione sulla porta ${PORT}`);
 });
