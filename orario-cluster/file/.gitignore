@@ -13,3 +13,4 @@ data/backups/*.json
 !data/backups/.gitkeep
 !data/archivio/.gitkeep
 !logs/.gitkeep
+.env
