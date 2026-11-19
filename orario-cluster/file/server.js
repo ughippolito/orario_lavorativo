@@ -3,6 +3,16 @@ const fs = require('fs');
 const path = require('path');
 const bodyParser = require('body-parser');
 
+const { Pool } = require('pg');
+
+const pool = new Pool({
+    host: 'postgres-postgresql.postgres.svc.cluster.local',
+    port: 5432,
+    database: 'postgres',
+    user: 'postgres',
+    password: 'LA_PASSWORD_CHE_HAI_RECUPERATO'
+});
+
 const app = express();
 const PORT = 3000;
 
@@ -258,6 +268,32 @@ app.get('/download-manuale', (req, res) => {
         console.error(`File manuale non trovato in: ${filePath}`);
         res.status(404).send("Errore: Il file del manuale non è disponibile sul server.");
     }
+});
+
+app.get('/dbtest', async (req, res) => {
+
+    try {
+
+        const result = await pool.query(
+            'SELECT COUNT(*) FROM workhours'
+        );
+
+        res.json({
+            database: 'ok',
+            records: result.rows[0].count
+        });
+
+    } catch (err) {
+
+        console.error(err);
+
+        res.status(500).json({
+            database: 'ko',
+            error: err.message
+        });
+
+    }
+
 });
 
 app.listen(PORT, () => {
