@@ -337,6 +337,95 @@ app.get('/pgrecords', async (req, res) => {
 
 });
 
+// ===================== SALVA SU POSTGRESQL =====================
+app.post('/pgsave', async (req, res) => {
+
+    try {
+
+        const record = req.body;
+
+        await pool.query(`
+            INSERT INTO workhours
+            (
+                work_date,
+                entrata,
+                uscita,
+                sede,
+                note
+            )
+            VALUES ($1,$2,$3,$4,$5)
+
+            ON CONFLICT (work_date)
+            DO UPDATE SET
+                entrata = EXCLUDED.entrata,
+                uscita  = EXCLUDED.uscita,
+                sede    = EXCLUDED.sede,
+                note    = EXCLUDED.note
+        `,
+        [
+            record.date,
+            record.entrata,
+            record.uscita,
+            record.sede,
+            record.note
+        ]);
+
+        res.json({
+            success: true
+        });
+
+    } catch (err) {
+
+        console.error('Errore salvataggio PostgreSQL:', err);
+
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+
+    }
+
+});
+
+// ===================== CANCELLA DA POSTGRESQL =====================
+app.delete('/pgdelete/:date', async (req, res) => {
+
+    try {
+
+        const targetDate = req.params.date;
+
+        const result = await pool.query(`
+            DELETE FROM workhours
+            WHERE work_date = $1
+        `,
+        [targetDate]);
+
+        if (result.rowCount === 0) {
+
+            return res.status(404).json({
+                success: false,
+                message: 'Record non trovato'
+            });
+
+        }
+
+        res.json({
+            success: true
+        });
+
+    } catch (err) {
+
+        console.error('Errore cancellazione PostgreSQL:', err);
+
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+
+    }
+
+});
+
 app.listen(PORT, () => {
     console.log(`🚀 Server in esecuzione sulla porta ${PORT}`);
 });
