@@ -607,22 +607,134 @@ app.post('/restore', async (req, res) => {
 });
 
 // ========================= GESTIONE ARCHIVI ===========================
-app.get('/archives', (req, res) => {
-  if (!fs.existsSync(ARCHIVE_DIR)) return res.json([]);
-  const files = fs.readdirSync(ARCHIVE_DIR)
-    .filter(f => f.endsWith('.json'))
-	.map(f => f.replace('.json', ''));
-  res.json(files);
+app.get('/archives', async (req, res) => {
+
+    try {
+
+        if (STORAGE_MODE === 'postgres') {
+
+            const result = await pool.query(`
+                SELECT DISTINCT
+                    EXTRACT(YEAR FROM work_date) AS year
+                FROM workhours
+                ORDER BY year
+            `);
+
+            const archives =
+                result.rows.map(
+                    r => `archivio-${r.year}`
+                );
+
+            return res.json(archives);
+
+        }
+
+        if (!fs.existsSync(ARCHIVE_DIR))
+            return res.json([]);
+
+        const files =
+            fs.readdirSync(ARCHIVE_DIR)
+            .filter(f => f.endsWith('.json'))
+            .map(f => f.replace('.json', ''));
+
+        res.json(files);
+
+    } catch (err) {
+
+        console.error(
+            'Errore caricamento archivi:',
+            err
+        );
+
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+
+    }
+
 });
 
-app.get('/archive/:filename', (req, res) => {  
-  const filename = req.params.filename;
-  const archiveFile = path.join(ARCHIVE_DIR, `${filename}.json`);
-  if (!fs.existsSync(archiveFile)) {
-    return res.status(404).json({ success: false, message: 'Archivio non trovato' });
-  }
-  const data = fs.readFileSync(archiveFile);
-  res.send(data);
+app.get('/archive/:filename', async (req, res) => {
+
+    try {
+
+        const filename =
+            req.params.filename;
+
+        if (STORAGE_MODE === 'postgres') {
+
+            const match =
+                filename.match(/\d{4}/);
+
+            if (!match) {
+
+                return res.status(400).json({
+                    success: false,
+                    message: 'Anno non valido'
+                });
+
+            }
+
+            const year = match[0];
+
+            const result = await pool.query(`
+                SELECT
+                    TO_CHAR(
+                        work_date,
+                        'YYYY-MM-DD'
+                    ) AS date,
+                    entrata,
+                    uscita,
+                    sede,
+                    COALESCE(note,'') AS note
+                FROM workhours
+                WHERE EXTRACT(YEAR FROM work_date) = $1
+                ORDER BY work_date
+            `, [year]);
+
+            return res.json(
+                result.rows
+            );
+
+        }
+
+        const archiveFile =
+            path.join(
+                ARCHIVE_DIR,
+                `${filename}.json`
+            );
+
+        if (!fs.existsSync(archiveFile)) {
+
+            return res.status(404).json({
+                success: false,
+                message: 'Archivio non trovato'
+            });
+
+        }
+
+        const data =
+            fs.readFileSync(
+                archiveFile
+            );
+
+        res.send(data);
+
+    } catch (err) {
+
+        console.error(
+            'Errore lettura archivio:',
+            err
+        );
+
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+
+    }
+
 });
 
 // ===================== DOWNLOAD MANUALE =====================
