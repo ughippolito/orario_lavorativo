@@ -373,27 +373,152 @@ app.get('/backups', (req, res) => {
     res.json(files);
 });
 
-app.post('/restore', (req, res) => {
-    const { filename } = req.body;
+app.post('/restore', async (req, res) => {
 
-    if (!filename) {
-        return res.status(400).json({ success: false, message: "Filename richiesto" });
-    }
+    try {
 
-    const source = path.join(BACKUP_DIR, filename);
+        const { filename } = req.body;
 
-    if (!fs.existsSync(source)) {
-        return res.status(404).json({ success: false, message: "Backup non trovato" });
-    }
+        if (!filename) {
 
-    fs.copyFile(source, DATA_FILE, (err) => {
-        if (err) {
-            return res.status(500).json({ success: false, message: "Errore nel ripristino", error: err });
+            return res.status(400).json({
+                success: false,
+                message: 'Filename richiesto'
+            });
+
         }
 
-        console.log("♻️ Ripristinato backup:", filename);
-        res.json({ success: true, restored: filename });
-    });
+        const source = path.join(
+            BACKUP_DIR,
+            filename
+        );
+
+        if (!fs.existsSync(source)) {
+
+            return res.status(404).json({
+                success: false,
+                message: 'Backup non trovato'
+            });
+
+        }
+
+        // =============================
+        // MODALITÀ POSTGRESQL
+        // =============================
+
+        if (STORAGE_MODE === 'postgres') {
+
+            const content =
+                fs.readFileSync(source, 'utf8');
+
+            const records =
+                JSON.parse(content);
+
+            const client =
+                await pool.connect();
+
+            try {
+
+                await client.query('BEGIN');
+
+                await client.query(`
+                    TRUNCATE TABLE workhours
+                    RESTART IDENTITY
+                `);
+
+                for (const record of records) {
+
+                    await client.query(`
+                        INSERT INTO workhours
+                        (
+                            work_date,
+                            entrata,
+                            uscita,
+                            sede,
+                            note
+                        )
+                        VALUES ($1,$2,$3,$4,$5)
+                    `,
+                    [
+                        record.date,
+                        record.entrata,
+                        record.uscita,
+                        record.sede,
+                        record.note
+                    ]);
+
+                }
+
+                await client.query('COMMIT');
+
+            } catch (err) {
+
+                await client.query('ROLLBACK');
+
+                throw err;
+
+            } finally {
+
+                client.release();
+
+            }
+
+            console.log(
+                `♻️ Ripristinati ${records.length} record in PostgreSQL da ${filename}`
+            );
+
+            return res.json({
+                success: true,
+                restored: filename,
+                records: records.length,
+                target: 'postgres'
+            });
+
+        }
+
+        // =============================
+        // MODALITÀ JSON
+        // =============================
+
+        fs.copyFile(source, DATA_FILE, (err) => {
+
+            if (err) {
+
+                return res.status(500).json({
+                    success: false,
+                    message: 'Errore nel ripristino',
+                    error: err
+                });
+
+            }
+
+            console.log(
+                '♻️ Ripristinato backup:',
+                filename
+            );
+
+            res.json({
+                success: true,
+                restored: filename,
+                target: 'json'
+            });
+
+        });
+
+    } catch (err) {
+
+        console.error(
+            'Errore restore:',
+            err
+        );
+
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+
+    }
+
 });
 
 // ========================= GESTIONE ARCHIVI ===========================
@@ -446,126 +571,6 @@ app.get('/dbtest', async (req, res) => {
 
         res.status(500).json({
             database: 'ko',
-            error: err.message
-        });
-
-    }
-
-});
-
-// ===================== RECORDS DA POSTGRESQL =====================
-app.get('/pgrecords', async (req, res) => {
-
-    try {
-
-        const result = await pool.query(`
-            SELECT
-                TO_CHAR(work_date, 'YYYY-MM-DD') AS date,
-                entrata,
-                uscita,
-                sede,
-                COALESCE(note, '') AS note
-            FROM workhours
-            ORDER BY work_date
-        `);
-
-        res.json(result.rows);
-
-    } catch (err) {
-
-        console.error('Errore lettura PostgreSQL:', err);
-
-        res.status(500).json({
-            success: false,
-            error: err.message
-        });
-
-    }
-
-});
-
-// ===================== SALVA SU POSTGRESQL =====================
-app.post('/pgsave', async (req, res) => {
-
-    try {
-
-        const record = req.body;
-
-        await pool.query(`
-            INSERT INTO workhours
-            (
-                work_date,
-                entrata,
-                uscita,
-                sede,
-                note
-            )
-            VALUES ($1,$2,$3,$4,$5)
-
-            ON CONFLICT (work_date)
-            DO UPDATE SET
-                entrata = EXCLUDED.entrata,
-                uscita  = EXCLUDED.uscita,
-                sede    = EXCLUDED.sede,
-                note    = EXCLUDED.note
-        `,
-        [
-            record.date,
-            record.entrata,
-            record.uscita,
-            record.sede,
-            record.note
-        ]);
-
-        res.json({
-            success: true
-        });
-
-    } catch (err) {
-
-        console.error('Errore salvataggio PostgreSQL:', err);
-
-        res.status(500).json({
-            success: false,
-            error: err.message
-        });
-
-    }
-
-});
-
-// ===================== CANCELLA DA POSTGRESQL =====================
-app.delete('/pgdelete/:date', async (req, res) => {
-
-    try {
-
-        const targetDate = req.params.date;
-
-        const result = await pool.query(`
-            DELETE FROM workhours
-            WHERE work_date = $1
-        `,
-        [targetDate]);
-
-        if (result.rowCount === 0) {
-
-            return res.status(404).json({
-                success: false,
-                message: 'Record non trovato'
-            });
-
-        }
-
-        res.json({
-            success: true
-        });
-
-    } catch (err) {
-
-        console.error('Errore cancellazione PostgreSQL:', err);
-
-        res.status(500).json({
-            success: false,
             error: err.message
         });
 
