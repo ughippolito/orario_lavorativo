@@ -4,6 +4,8 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const bodyParser = require('body-parser');
+const { execSync } = require('child_process');
+
 
 const { Pool } = require('pg');
 
@@ -29,10 +31,18 @@ const DATA_FILE = path.join(DATA_DIR, 'workhours.json');
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 const ARCHIVE_DIR = path.join(DATA_DIR, 'archivio');
 const MANUALE_DIR = path.join(__dirname, 'manuale');
+const POSTGRES_BACKUP_DIR = path.join(DATA_DIR, 'postgres-backups');
 
 // Assicura che la cartella backup esista
 if (!fs.existsSync(BACKUP_DIR)) {
     fs.mkdirSync(BACKUP_DIR, { recursive: true });
+}
+
+if (!fs.existsSync(POSTGRES_BACKUP_DIR)) {
+    fs.mkdirSync(
+        POSTGRES_BACKUP_DIR,
+        { recursive: true }
+    );
 }
 
 function backupDataFile() {
@@ -62,6 +72,54 @@ function backupDataFile() {
             applyRetentionPolicy();
         }
     });
+}
+
+function backupPostgres() {
+
+    try {
+
+        const now = new Date();
+
+        const pad = n =>
+            String(n).padStart(2, '0');
+
+        const timestamp =
+            `${now.getFullYear()}-` +
+            `${pad(now.getMonth() + 1)}-` +
+            `${pad(now.getDate())}T` +
+            `${pad(now.getHours())}-` +
+            `${pad(now.getMinutes())}-` +
+            `${pad(now.getSeconds())}`;
+
+        const backupFile = path.join(
+            POSTGRES_BACKUP_DIR,
+            `workhours-${timestamp}.sql`
+        );
+
+        const command = `
+            PGPASSWORD="${process.env.PGPASSWORD}" \
+            pg_dump \
+            -h "${process.env.PGHOST}" \
+            -U "${process.env.PGUSER}" \
+            -d "${process.env.PGDATABASE}" \
+            > "${backupFile}"
+        `;
+
+        execSync(command);
+
+        console.log(
+            `📝 Backup PostgreSQL creato: ${backupFile}`
+        );
+
+    } catch (err) {
+
+        console.error(
+            '❌ Errore backup PostgreSQL:',
+            err.message
+        );
+
+    }
+
 }
 
 
@@ -148,6 +206,8 @@ app.post('/save', async (req, res) => {
         const record = req.body;
 
         if (STORAGE_MODE === 'postgres') {
+			
+			backupPostgres();
 
             await pool.query(`
                 INSERT INTO workhours
@@ -287,6 +347,8 @@ app.delete('/delete/:date', async (req, res) => {
 
         // ======= MODALITÀ POSTGRESQL =======
         if (STORAGE_MODE === 'postgres') {
+			
+			backupPostgres();
 
             const result = await pool.query(`
                 DELETE FROM workhours
