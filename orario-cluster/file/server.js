@@ -4,8 +4,6 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const bodyParser = require('body-parser');
-const { execSync } = require('child_process');
-
 
 const { Pool } = require('pg');
 
@@ -45,43 +43,25 @@ if (!fs.existsSync(POSTGRES_BACKUP_DIR)) {
     );
 }
 
-function backupDataFile() {
-    if (!fs.existsSync(DATA_FILE)) return;
-
-    const now = new Date();
-
-    // Formattazione in locale (CET) — zero padding manuale
-    const pad = n => String(n).padStart(2, "0");
-
-    const year = now.getFullYear();
-    const month = pad(now.getMonth() + 1);
-    const day = pad(now.getDate());
-
-    const hours = pad(now.getHours());
-    const minutes = pad(now.getMinutes());
-    const seconds = pad(now.getSeconds());
-
-    const timestamp = `${year}-${month}-${day}T${hours}-${minutes}-${seconds}`;
-
-    const backupFile = path.join(BACKUP_DIR, `workhours-${timestamp}.json`);
-
-    fs.copyFile(DATA_FILE, backupFile, (err) => {
-        if (err) console.error("❌ Errore backup:", err);
-        else {
-            console.log("📝 Backup creato:", backupFile);
-            applyRetentionPolicy();
-        }
-    });
-}
-
-function backupPostgres() {
+async function backupPostgresToJson() {
 
     try {
+
+        const result = await pool.query(`
+            SELECT
+                TO_CHAR(work_date, 'YYYY-MM-DD') AS date,
+                entrata,
+                uscita,
+                sede,
+                COALESCE(note, '') AS note
+            FROM workhours
+            ORDER BY work_date
+        `);
 
         const now = new Date();
 
         const pad = n =>
-            String(n).padStart(2, '0');
+            String(n).padStart(2, "0");
 
         const timestamp =
             `${now.getFullYear()}-` +
@@ -92,36 +72,35 @@ function backupPostgres() {
             `${pad(now.getSeconds())}`;
 
         const backupFile = path.join(
-            POSTGRES_BACKUP_DIR,
-            `workhours-${timestamp}.sql`
+            BACKUP_DIR,
+            `workhours-${timestamp}.json`
         );
 
-        const command = `
-            PGPASSWORD="${process.env.PGPASSWORD}" \
-            pg_dump \
-            -h "${process.env.PGHOST}" \
-            -U "${process.env.PGUSER}" \
-            -d "${process.env.PGDATABASE}" \
-            > "${backupFile}"
-        `;
-
-        execSync(command);
+        fs.writeFileSync(
+            backupFile,
+            JSON.stringify(
+                result.rows,
+                null,
+                2
+            )
+        );
 
         console.log(
             `📝 Backup PostgreSQL creato: ${backupFile}`
         );
 
+        applyRetentionPolicy();
+
     } catch (err) {
 
         console.error(
-            '❌ Errore backup PostgreSQL:',
-            err.message
+            "❌ Errore backup PostgreSQL:",
+            err
         );
 
     }
 
 }
-
 
 // Quanti backup mantenere
 const MAX_BACKUPS = 10;
@@ -207,7 +186,7 @@ app.post('/save', async (req, res) => {
 
         if (STORAGE_MODE === 'postgres') {
 			
-			backupPostgres();
+			await backupPostgresToJson();
 
             await pool.query(`
                 INSERT INTO workhours
@@ -327,15 +306,59 @@ app.get('/records', async (req, res) => {
 });
 
 // ===================== CANCELLA TUTTI I RECORD =====================
-app.post('/clear', (req, res) => {
+app.post('/clear', async (req, res) => {
 
-    backupDataFile();
+    try {
 
-    fs.writeFile(DATA_FILE, JSON.stringify([], null, 2), (err) => {
-        if (err) return res.status(500).json({ success: false, message: 'Errore nella cancellazione' });
+        if (STORAGE_MODE === 'postgres') {
 
-        res.json({ success: true });
-    });
+            await backupPostgresToJson();
+
+            await pool.query(`
+                TRUNCATE TABLE workhours
+                RESTART IDENTITY
+            `);
+
+            return res.json({
+                success: true
+            });
+
+        }
+
+        backupDataFile();
+
+        fs.writeFile(
+            DATA_FILE,
+            JSON.stringify([], null, 2),
+            (err) => {
+
+                if (err) {
+
+                    return res.status(500).json({
+                        success: false,
+                        message: 'Errore nella cancellazione'
+                    });
+
+                }
+
+                res.json({
+                    success: true
+                });
+
+            }
+        );
+
+    } catch (err) {
+
+        console.error(err);
+
+        res.status(500).json({
+            success: false,
+            error: err.message
+        });
+
+    }
+
 });
 
 // ===================== CANCELLA RECORD =====================
@@ -348,7 +371,7 @@ app.delete('/delete/:date', async (req, res) => {
         // ======= MODALITÀ POSTGRESQL =======
         if (STORAGE_MODE === 'postgres') {
 			
-			backupPostgres();
+			await backupPostgresToJson();
 
             const result = await pool.query(`
                 DELETE FROM workhours
