@@ -6,8 +6,7 @@ RUN sed -i 's/https/http/' /etc/apk/repositories && \
     apk update && \
     apk add --no-cache \
     bash \
-    git \
-    postgresql-client
+    git 
 
 # Cartella di lavoro
 WORKDIR /orario_lavorativo

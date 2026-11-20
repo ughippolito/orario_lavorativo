@@ -12,13 +12,17 @@ const pool = new Pool({
     password: process.env.PGPASSWORD
 });
 
-const DATA_FILE = path.join(
-    __dirname,
-    '..',
-    '..',
-    'data',
-    'workhours.json'
-);
+const DATA_FILE =
+    process.argv[2] ||
+    path.join(
+        __dirname,
+        '..',
+        '..',
+        'data',
+        'workhours.json'
+    );
+
+console.log(`📄 File utilizzato: ${DATA_FILE}`);
 
 async function importData() {
 
