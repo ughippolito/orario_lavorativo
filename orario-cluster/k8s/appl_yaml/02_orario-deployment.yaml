@@ -52,6 +52,14 @@ spec:
           image: ughippo/gestione-orario:latest
           imagePullPolicy: Always
 
+          envFrom:
+          - configMapRef:
+              name: workhours-config
+
+          - secretRef:
+              name: workhours-postgres-secret
+  
+
           ports:
             - containerPort: 3000
 

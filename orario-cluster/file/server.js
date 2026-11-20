@@ -29,18 +29,10 @@ const DATA_FILE = path.join(DATA_DIR, 'workhours.json');
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 const ARCHIVE_DIR = path.join(DATA_DIR, 'archivio');
 const MANUALE_DIR = path.join(__dirname, 'manuale');
-const POSTGRES_BACKUP_DIR = path.join(DATA_DIR, 'postgres-backups');
 
 // Assicura che la cartella backup esista
 if (!fs.existsSync(BACKUP_DIR)) {
     fs.mkdirSync(BACKUP_DIR, { recursive: true });
-}
-
-if (!fs.existsSync(POSTGRES_BACKUP_DIR)) {
-    fs.mkdirSync(
-        POSTGRES_BACKUP_DIR,
-        { recursive: true }
-    );
 }
 
 async function backupPostgresToJson() {

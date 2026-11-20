@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workhours-config
+  namespace: gestione-orario
+data:
+  PGHOST: "postgres-postgresql.postgres.svc.cluster.local"
+  PGPORT: "5432"
+  PGDATABASE: "postgres"
+  STORAGE_MODE: "postgres"
