@@ -14,8 +14,8 @@ if [ -z "$LB_CONTAINER" ]; then
         echo "Avvio cluster..."
         k3d cluster start "${CLUSTER_NAME}"
         echo ""
-        echo "Attendiamo 10 secondi l'inizializzazione dei nodi..."
-        sleep 10
+        echo "Attendiamo l'inizializzazione dei nodi..."
+        sleep 20
 else
         echo "I container risultano già accesi. Verifichiamo lo stato dei nodi di Kubernetes..."
 fi

@@ -13,11 +13,11 @@ const STORAGE_MODE =
 console.log(`📦 Modalità storage: ${STORAGE_MODE}`);
 
 const pool = new Pool({
-    host: 'postgres-postgresql.postgres.svc.cluster.local',
-    port: 5432,
-    database: 'postgres',
-    user: 'postgres',
-    password: 'N6MaaRJ5MEbpEfhKQNgEbLWk'
+    host: process.env.PGHOST,
+    port: parseInt(process.env.PGPORT || '5432'),
+    database: process.env.PGDATABASE,
+    user: process.env.PGUSER,
+    password: process.env.PGPASSWORD
 });
 
 const app = express();
