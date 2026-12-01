@@ -4,7 +4,7 @@ metadata:
   namespace: gestione-orario
   name: workhours-frontend
 spec:
-  replicas: 12
+  replicas: 1
   selector:
     matchLabels:
       app: workhours-frontend
@@ -50,7 +50,7 @@ spec:
       containers:
         - name: workhours-frontend
           image: ughippo/gestione-orario:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
 
           envFrom:
           - configMapRef:

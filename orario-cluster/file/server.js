@@ -20,6 +20,23 @@ const pool = new Pool({
     password: process.env.PGPASSWORD
 });
 
+async function ensureDatabase() {
+
+    await pool.query(`
+        CREATE TABLE IF NOT EXISTS workhours (
+            work_date DATE PRIMARY KEY,
+            entrata VARCHAR(5),
+            uscita VARCHAR(5),
+            sede VARCHAR(50),
+            note TEXT
+        )
+    `);
+
+    console.log(
+        '✅ Tabella workhours verificata'
+    );
+}
+
 const app = express();
 const PORT = 3000;
 
@@ -767,6 +784,29 @@ app.get('/dbtest', async (req, res) => {
 
 });
 
-app.listen(PORT, () => {
-    console.log(`🚀 Server in esecuzione sulla porta ${PORT}`);
-});
+(async () => {
+
+    try {
+
+        await ensureDatabase();
+
+        app.listen(PORT, () => {
+
+            console.log(
+                `🚀 Server in esecuzione sulla porta ${PORT}`
+            );
+
+        });
+
+    } catch (err) {
+
+        console.error(
+            '❌ Errore inizializzazione database:',
+            err
+        );
+
+        process.exit(1);
+    }
+
+})();
+

@@ -1,0 +1,68 @@
+NAMESPACE              NAME                                             READY   STATUS    RESTARTS       AGE
+gestione-orario        pod/workhours-frontend-66c59494d7-b5xqb          1/1     Running   0              89m
+gestione-orario        pod/workhours-frontend-66c59494d7-b7ttk          1/1     Running   0              89m
+gestione-orario        pod/workhours-frontend-66c59494d7-brn65          1/1     Running   0              89m
+gestione-orario        pod/workhours-frontend-66c59494d7-dprg2          1/1     Running   0              89m
+gestione-orario        pod/workhours-frontend-66c59494d7-fbtpc          1/1     Running   0              89m
+gestione-orario        pod/workhours-frontend-66c59494d7-grpjg          1/1     Running   0              89m
+gestione-orario        pod/workhours-frontend-66c59494d7-kmrqh          1/1     Running   0              89m
+gestione-orario        pod/workhours-frontend-66c59494d7-sgl66          1/1     Running   0              89m
+gestione-orario        pod/workhours-frontend-66c59494d7-vgpgs          1/1     Running   0              89m
+gestione-orario        pod/workhours-frontend-66c59494d7-wrjm9          1/1     Running   0              89m
+gestione-orario        pod/workhours-frontend-66c59494d7-xn9bc          1/1     Running   0              89m
+gestione-orario        pod/workhours-frontend-66c59494d7-z5q9j          1/1     Running   0              89m
+kube-system            pod/coredns-577d995dff-zp6tl                     1/1     Running   2 (97m ago)    124m
+kube-system            pod/local-path-provisioner-56c6584955-t9ddp      1/1     Running   2 (97m ago)    124m
+kube-system            pod/metrics-server-778c4649b4-vl2xw              1/1     Running   2 (97m ago)    124m
+kube-system            pod/svclb-traefik-6498a796-2c82z                 2/2     Running   8 (97m ago)    3h45m
+kube-system            pod/svclb-traefik-6498a796-5f8mp                 2/2     Running   8 (97m ago)    3h45m
+kube-system            pod/svclb-traefik-6498a796-5kchj                 2/2     Running   6 (98m ago)    3h46m
+kube-system            pod/svclb-traefik-6498a796-j9b28                 2/2     Running   10 (98m ago)   3h46m
+kube-system            pod/svclb-traefik-6498a796-jmq4j                 2/2     Running   8 (97m ago)    3h45m
+kube-system            pod/svclb-traefik-6498a796-qj6j7                 2/2     Running   8 (97m ago)    3h46m
+kube-system            pod/traefik-68df944ff7-5gdb8                     1/1     Running   2 (97m ago)    124m
+kubernetes-dashboard   pod/dashboard-metrics-scraper-76984879f4-r5gnb   1/1     Running   3 (97m ago)    134m
+kubernetes-dashboard   pod/kubernetes-dashboard-5cffd64b6-kgrtd         1/1     Running   3 (97m ago)    134m
+postgres               pod/postgres-postgresql-0                        1/1     Running   2 (97m ago)    121m
+
+NAMESPACE              NAME                                TYPE           CLUSTER-IP      EXTERNAL-IP                                                         PORT(S)                      AGE
+default                service/kubernetes                  ClusterIP      10.43.0.1       <none>                                                              443/TCP                      3h47m
+gestione-orario        service/workhours-frontend          ClusterIP      10.43.188.253   <none>                                                              80/TCP                       3h45m
+kube-system            service/kube-dns                    ClusterIP      10.43.0.10      <none>                                                              53/UDP,53/TCP,9153/TCP       3h47m
+kube-system            service/metrics-server              ClusterIP      10.43.201.159   <none>                                                              443/TCP                      3h47m
+kube-system            service/traefik                     LoadBalancer   10.43.48.25     172.18.0.2,172.18.0.3,172.18.0.4,172.18.0.5,172.18.0.6,172.18.0.7   80:30318/TCP,443:30770/TCP   3h46m
+kubernetes-dashboard   service/dashboard-metrics-scraper   ClusterIP      10.43.44.136    <none>                                                              8000/TCP                     3h47m
+kubernetes-dashboard   service/kubernetes-dashboard        ClusterIP      10.43.27.241    <none>                                                              443/TCP                      3h47m
+postgres               service/postgres-postgresql         ClusterIP      10.43.90.255    <none>                                                              5432/TCP                     121m
+postgres               service/postgres-postgresql-hl      ClusterIP      None            <none>                                                              5432/TCP                     121m
+
+NAMESPACE     NAME                                    DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE
+kube-system   daemonset.apps/svclb-traefik-6498a796   6         6         6       6            6           <none>          3h46m
+
+NAMESPACE              NAME                                        READY   UP-TO-DATE   AVAILABLE   AGE
+gestione-orario        deployment.apps/workhours-frontend          12/12   12           12          3h45m
+kube-system            deployment.apps/coredns                     1/1     1            1           3h47m
+kube-system            deployment.apps/local-path-provisioner      1/1     1            1           3h47m
+kube-system            deployment.apps/metrics-server              1/1     1            1           3h47m
+kube-system            deployment.apps/traefik                     1/1     1            1           3h46m
+kubernetes-dashboard   deployment.apps/dashboard-metrics-scraper   1/1     1            1           3h47m
+kubernetes-dashboard   deployment.apps/kubernetes-dashboard        1/1     1            1           3h47m
+
+NAMESPACE              NAME                                                   DESIRED   CURRENT   READY   AGE
+gestione-orario        replicaset.apps/workhours-frontend-56749c86f5          0         0         0       3h26m
+gestione-orario        replicaset.apps/workhours-frontend-66c59494d7          12        12        12      89m
+gestione-orario        replicaset.apps/workhours-frontend-67ffcd764c          0         0         0       3h45m
+kube-system            replicaset.apps/coredns-577d995dff                     1         1         1       3h47m
+kube-system            replicaset.apps/local-path-provisioner-56c6584955      1         1         1       3h47m
+kube-system            replicaset.apps/metrics-server-778c4649b4              1         1         1       3h47m
+kube-system            replicaset.apps/traefik-68df944ff7                     1         1         1       3h46m
+kubernetes-dashboard   replicaset.apps/dashboard-metrics-scraper-76984879f4   1         1         1       3h47m
+kubernetes-dashboard   replicaset.apps/kubernetes-dashboard-5cffd64b6         1         1         1       3h47m
+
+NAMESPACE   NAME                                   READY   AGE
+postgres    statefulset.apps/postgres-postgresql   1/1     121m
+
+NAMESPACE     NAME                                     STATUS     COMPLETIONS   DURATION   AGE
+kube-system   job.batch/helm-install-gateway-api-crd   Complete   1/1           55s        3h47m
+kube-system   job.batch/helm-install-traefik           Complete   1/1           65s        3h47m
+kube-system   job.batch/helm-install-traefik-crd       Complete   1/1           53s        3h47m
