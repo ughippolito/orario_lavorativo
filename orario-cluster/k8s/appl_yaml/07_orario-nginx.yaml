@@ -1,0 +1,97 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: maintenance-html
+  namespace: gestione-orario
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="it">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Servizio temporaneamente non disponibile</title>
+      <style>
+        body {
+          font-family: system-ui, -apple-system, Arial, sans-serif;
+          text-align: center;
+          padding: 60px 20px;
+          margin: 0;
+          background: #12151c;
+          color: #e6e9ef;
+        }
+        .box {
+          max-width: 520px;
+          margin: 0 auto;
+          padding: 36px 28px;
+          background: #1b202b;
+          border: 1px solid #2c3445;
+          border-radius: 10px;
+        }
+        h1 {
+          margin: 0 0 12px;
+          font-size: 1.6rem;
+          color: #f59e0b;
+        }
+        p {
+          margin: 0 0 10px;
+          line-height: 1.5;
+          color: #c5ccd8;
+        }
+        .meta {
+          margin-top: 18px;
+          font-size: 0.85rem;
+          color: #8b95a5;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="box">
+        <h1>Servizio temporaneamente non disponibile</h1>
+        <p>Si è verificato un disservizio imprevisto o il servizio non è al momento raggiungibile.</p>
+        <p>Riprova tra qualche istante.</p>
+        <div class="meta">Stato: disservizio temporaneo</div>
+      </div>
+    </body>
+    </html>
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maintenance-page
+  namespace: gestione-orario
+spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app: maintenance-page
+    template:
+      metadata:
+        labels:
+          app: maintenance-page
+      spec:
+        containers:
+        - name: nginx
+          image: nginx:alpine
+          ports:
+          - containerPort: 80
+          volumeMounts:
+          - name: html-volume
+            mountPath: /usr/share/nginx/html
+        volumes:
+        - name: html-volume
+          configMap:
+            name: maintenance-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: maintenance-service
+  namespace: gestione-orario
+spec:
+  selector:
+    app: maintenance-page
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80

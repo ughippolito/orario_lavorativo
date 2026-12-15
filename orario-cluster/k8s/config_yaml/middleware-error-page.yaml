@@ -1,0 +1,13 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: maintenance-error-page
+  namespace: gestione-orario
+spec:
+  errors:
+    status:
+      - "502-504"
+    service:
+      name: maintenance-service
+      port: 80
+    query: "/"

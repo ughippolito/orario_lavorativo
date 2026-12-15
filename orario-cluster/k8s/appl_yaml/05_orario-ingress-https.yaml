@@ -6,22 +6,22 @@ metadata:
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: websecure
     traefik.ingress.kubernetes.io/router.tls: "true"
-    traefik.ingress.kubernetes.io/router.middlewares: ""
     traefik.ingress.kubernetes.io/router.priority: "1000"
+    traefik.ingress.kubernetes.io/router.middlewares: gestione-orario-maintenance-error-page@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:
-  - hosts:
-    - orario.local
-    secretName: orario-tls
+    - hosts:
+        - orario.local
+      secretName: orario-tls
   rules:
-  - host: orario.local
-    http:
-      paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: workhours-frontend
-            port:
-              number: 80
+    - host: orario.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: workhours-frontend
+                port:
+                  number: 80

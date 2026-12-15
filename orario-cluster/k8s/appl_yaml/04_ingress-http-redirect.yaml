@@ -5,17 +5,17 @@ metadata:
   name: workhours-ingress-http
   annotations:
     traefik.ingress.kubernetes.io/router.entrypoints: web
-    traefik.ingress.kubernetes.io/router.middlewares: default-redirect-https@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: default-redirect-https@kubernetescrd,gestione-orario-maintenance-error-page@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
-  - host: orario.local
-    http:
-      paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: workhours-frontend
-            port:
-              number: 80
+    - host: orario.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: workhours-frontend
+                port:
+                  number: 80

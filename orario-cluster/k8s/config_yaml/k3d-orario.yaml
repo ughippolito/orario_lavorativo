@@ -5,8 +5,8 @@ metadata:
 
 image: rancher/k3s:v1.37.2-k3s1
 
-servers: 1 
-agents: 1
+servers: 3 
+agents: 3
 
 network: k3d-orario-net
 

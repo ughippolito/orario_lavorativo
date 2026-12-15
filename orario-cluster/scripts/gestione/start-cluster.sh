@@ -6,6 +6,8 @@ echo ""
 echo "==== Avvio controllato del cluster k3d: ${CLUSTER_NAME} ===="
 echo ""
 
+docker rm -f cluster-maintenance >/dev/null 2>&1 || true
+
 # 1. Verifica preventiva: controlliamo se il Load Balancer è già in esecuzione
 LB_CONTAINER=$(docker ps --filter "name=k3d-${CLUSTER_NAME}-serverlb" --filter "status=running" -q)
 
@@ -13,7 +15,7 @@ if [ -z "$LB_CONTAINER" ]; then
         # Se il Load Balancer è spento, procediamo con l'avvio normale
         echo "Avvio cluster..."
         k3d cluster start "${CLUSTER_NAME}"
-        echo ""
+	echo ""
         echo "Attendiamo l'inizializzazione dei nodi..."
         sleep 30
 else
@@ -47,6 +49,7 @@ if [ "$TOTAL_NODES" -eq 0 ] || [ "$NOT_READY_COUNT" -gt 0 ]; then
                 exit 1
         fi
 fi
+
 
 echo ""
 echo "Stato corrente del cluster:"

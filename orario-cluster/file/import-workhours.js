@@ -5,11 +5,11 @@ const path = require('path');
 const { Pool } = require('pg');
 
 const pool = new Pool({
-    host: process.env.PGHOST || '127.0.0.1',
-    port: process.env.PGPORT || 5432,
-    database: process.env.PGDATABASE || 'postgres',
-    user: process.env.PGUSER || 'postgres',
-    password: process.env.PGPASSWORD
+    host: '127.0.0.1',
+    port: 5432,
+    database: 'postgres',
+    user: 'postgres',
+    password: 'sbDyxBsLVUmK01YTOfAeEO9A'
 });
 
 const DATA_FILE =
