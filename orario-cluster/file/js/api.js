@@ -46,3 +46,25 @@ async function apiLoadArchive(filename) {
     return fetch(`/archive/${encodeURIComponent(filename)}`)
         .then(r => r.json());
 }
+
+// ===================== SALVATAGGIO MULTIPLO =====================
+async function apiSaveBulk(records) {
+
+    const response = await fetch('/save-bulk', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ records })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+        throw new Error(
+            result.error || 'Errore durante il salvataggio multiplo'
+        );
+    }
+
+    return result;
+}

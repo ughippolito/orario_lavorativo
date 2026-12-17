@@ -86,7 +86,18 @@
                                 <option value="Smart Working">Smart Working</option>
                             </select>
                         </div>
-                
+                        
+						<!-- Orari comuni a tutte le giornate del periodo -->
+                        <div class="form-row" id="periodo-entrata-row" style="display:none;">
+                            <label for="periodo-entrata">Entrata</label>
+                            <input type="time" id="periodo-entrata">
+                        </div>
+                        
+                        <div class="form-row" id="periodo-uscita-row" style="display:none;">
+                            <label for="periodo-uscita">Uscita</label>
+                            <input type="time" id="periodo-uscita">
+                        </div>
+
                         <div class="form-row">
                             <label for="periodo-note">Note</label>
                             <input
@@ -111,21 +122,30 @@
                     </div>
                 
                     <div class="periodo-actions">
-                
+
                         <button
                             type="button"
                             id="btn-anteprima-periodo"
                             class="btn btn-primary">
                             VISUALIZZA ANTEPRIMA
                         </button>
-                
+                    
+                        <button
+                            type="button"
+                            id="btn-conferma-periodo"
+                            class="btn btn-primary"
+                            disabled
+                            title="Visualizza prima l'anteprima">
+                            CONFERMA INSERIMENTO
+                        </button>
+                    
                         <button
                             type="button"
                             id="btn-annulla-periodo"
                             class="btn btn-secondary">
                             ANNULLA
                         </button>
-                
+                    
                     </div>
                 
                     <div

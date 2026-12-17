@@ -52,7 +52,7 @@ if (!fs.existsSync(BACKUP_DIR)) {
     fs.mkdirSync(BACKUP_DIR, { recursive: true });
 }
 
-async function backupPostgresToJson() {
+async function backupPostgresToJson(throwOnError = false) {
 
     try {
 
@@ -100,13 +100,17 @@ async function backupPostgresToJson() {
 
         applyRetentionPolicy();
 
-    } catch (err) {
-
+        } catch (err) {
+    
         console.error(
             "❌ Errore backup PostgreSQL:",
             err
         );
-
+    
+        if (throwOnError) {
+            throw err;
+        }
+    
     }
 
 }
@@ -267,6 +271,214 @@ app.post('/save', async (req, res) => {
             success: false,
             error: err.message
         });
+
+    }
+
+});
+// ===================== SALVATAGGIO MULTIPLO =====================
+app.post('/save-bulk', async (req, res) => {
+
+    // Validazione richiesta
+    if (
+        !req.body ||
+        !Array.isArray(req.body.records) ||
+        req.body.records.length > 366
+    ) {
+        return res.status(400).json({
+            success: false,
+            error: 'Richiesta non valida o limite di 366 giornate superato'
+        });
+    }
+	
+    const records = req.body.records;
+
+    if (!Array.isArray(records) || records.length === 0) {
+        return res.status(400).json({
+            success: false,
+            error: 'Nessuna giornata da inserire'
+        });
+    }
+    
+	    const sediValide = new Set([
+        'Assenza',
+        'In Sede',
+        'Fuori Sede',
+        'Smart Working'
+    ]);
+
+    const dateRicevute = new Set();
+
+    for (const record of records) {
+
+        if (
+            !record ||
+            typeof record !== 'object' ||
+            Array.isArray(record)
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: 'Record non valido'
+            });
+        }
+
+        const { date, entrata, uscita, sede, note } = record;
+
+        // Controllo formato data
+        if (
+            typeof date !== 'string' ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(date)
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: `Data non valida: ${date}`
+            });
+        }
+
+        // Verifica che la data esista realmente
+        const dataObj = new Date(`${date}T12:00:00`);
+
+        if (
+            Number.isNaN(dataObj.getTime()) ||
+            [
+                dataObj.getFullYear(),
+                String(dataObj.getMonth() + 1).padStart(2, '0'),
+                String(dataObj.getDate()).padStart(2, '0')
+            ].join('-') !== date
+        ) {
+            return res.status(400).json({
+                success: false,
+                error: `Data inesistente: ${date}`
+            });
+        }
+
+        if (dateRicevute.has(date)) {
+            return res.status(400).json({
+                success: false,
+                error: `Data duplicata nella richiesta: ${date}`
+            });
+        }
+
+        dateRicevute.add(date);
+
+        if (!sediValide.has(sede)) {
+            return res.status(400).json({
+                success: false,
+                error: `Sede non valida per ${date}`
+            });
+        }
+
+        if (sede === 'Assenza') {
+
+            if (entrata !== '***' || uscita !== '***') {
+                return res.status(400).json({
+                    success: false,
+                    error: `Orari non validi per assenza del ${date}`
+                });
+            }
+
+        } else {
+
+            const formatoOra = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+            if (
+                typeof entrata !== 'string' ||
+                typeof uscita !== 'string' ||
+                !formatoOra.test(entrata) ||
+                !formatoOra.test(uscita)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    error: `Orari non validi per ${date}`
+                });
+            }
+        }
+
+        if (typeof note !== 'string' || note.length > 2000) {
+            return res.status(400).json({
+                success: false,
+                error: `Note non valide per ${date}`
+            });
+        }
+    }
+	
+    if (STORAGE_MODE !== 'postgres') {
+        return res.status(400).json({
+            success: false,
+            error: 'Inserimento multiplo disponibile solo con PostgreSQL'
+        });
+    }
+
+    let client;
+
+    try {
+
+        // Backup obbligatorio prima delle modifiche
+        await backupPostgresToJson(true);
+
+        client = await pool.connect();
+
+        await client.query('BEGIN');
+
+        let inserted = 0;
+        let skipped = 0;
+
+        for (const record of records) {
+
+            const result = await client.query(`
+                INSERT INTO workhours
+                (
+                    work_date,
+                    entrata,
+                    uscita,
+                    sede,
+                    note
+                )
+                VALUES ($1,$2,$3,$4,$5)
+
+                ON CONFLICT (work_date)
+                DO NOTHING
+            `,
+            [
+                record.date,
+                record.entrata,
+                record.uscita,
+                record.sede,
+                record.note
+            ]);
+
+            if (result.rowCount === 1) {
+                inserted++;
+            } else {
+                skipped++;
+            }
+        }
+
+        await client.query('COMMIT');
+
+        return res.json({
+            success: true,
+            inserted,
+            skipped
+        });
+
+    } catch (err) {
+
+        if (client) {
+            await client.query('ROLLBACK');
+        }
+
+        console.error('Errore salvataggio multiplo:', err);
+
+        return res.status(500).json({
+            success: false,
+            error: 'Errore durante il salvataggio multiplo'
+        });
+
+    } finally {
+
+        if (client) {
+            client.release();
+        }
 
     }
 
