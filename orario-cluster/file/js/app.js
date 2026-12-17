@@ -1025,62 +1025,12 @@ function renderCalendar() {
             `${annoCalendario}-${String(mese).padStart(2, '0')}-${String(giorno).padStart(2, '0')}`;
 
         const dataObj =
-            new Date(dataCompleta);
+            new Date(dataCompleta + 'T12:00:00');
 
-        const monthDay =
-            dataCompleta.substring(5);
-
-        const festivita = {
-            "01-01": "Capodanno",
-            "01-06": "Epifania",
-            "04-25": "Liberazione",
-            "05-01": "Lavoro",
-            "06-02": "Repubblica",
-            "06-29": "SS. Pietro e Paolo",
-            "08-15": "Ferragosto",
-	    "10-04": "S. Francesco D'Assisi",
-            "11-01": "Ognissanti",
-            "12-08": "Immacolata",
-            "12-25": "Natale",
-            "12-26": "S. Stefano"
-        };
-
-        const pasquaObj =
-            getPasqua(annoCalendario);
-
-        const pasquettaObj =
-            new Date(pasquaObj);
-
-        pasquettaObj.setDate(
-            pasquaObj.getDate() + 1
-        );
-
-        let nomeFestivita = '';
-
-        if (festivita[monthDay]) {
-
-            nomeFestivita =
-                festivita[monthDay];
-
-        } else if (
-            dataObj.toDateString() ===
-            pasquaObj.toDateString()
-        ) {
-
-            nomeFestivita =
-                'Pasqua';
-
-        } else if (
-            dataObj.toDateString() ===
-            pasquettaObj.toDateString()
-        ) {
-
-            nomeFestivita =
-                'Pasquetta';
-        }
-
-        const isFestivo =
-            nomeFestivita !== '';
+        const { isFestivo, nome: nomeFestivita } =
+            typeof window.getFestivitaInfo === 'function'
+                ? window.getFestivitaInfo(dataObj, dataCompleta)
+                : { isFestivo: false, nome: '' };
 
         const isWeekend =
             dataObj.getDay() === 0 ||
@@ -1109,7 +1059,7 @@ function renderCalendar() {
         let uscita = '';
         let saldo = '';
         let saldoClass = '';
-		let uscitaPrevista = '';
+        let uscitaPrevista = '';
         let note = '';
 
         if (record) {
@@ -1148,8 +1098,8 @@ function renderCalendar() {
                     'Assenza';
             }
 
-	    note =
-                record.note || 'Nessuna nota';	
+            note =
+                record.note || 'Nessuna nota';
 
             entrata =
                 record.entrata || '';
@@ -1158,65 +1108,65 @@ function renderCalendar() {
                 record.uscita || '';
 
             if (
-    record.sede !== 'Assenza' &&
-    record.entrata
-) {
+                record.sede !== 'Assenza' &&
+                record.entrata
+            ) {
 
                 const e =
-    toMin(record.entrata);
+                    toMin(record.entrata);
 
-if (e !== null) {
+                if (e !== null) {
 
-    const baseMin =
-        e < APP_CONFIG.WORKDAY_START_MINUTES
-            ? APP_CONFIG.WORKDAY_START_MINUTES
-            : e;
+                    const baseMin =
+                        e < APP_CONFIG.WORKDAY_START_MINUTES
+                            ? APP_CONFIG.WORKDAY_START_MINUTES
+                            : e;
 
-    uscitaPrevista =
-        fromMin(
-            baseMin +
-            getWorkdayMin()
-        );
+                    uscitaPrevista =
+                        fromMin(
+                            baseMin +
+                            getWorkdayMin()
+                        );
 
-    if (record.uscita) {
+                    if (record.uscita) {
 
-        const u =
-            toMin(record.uscita);
+                        const u =
+                            toMin(record.uscita);
 
-        if (u !== null) {
+                        if (u !== null) {
 
-            const saldoMin =
-                u - (
-                    baseMin +
-                    getWorkdayMin()
-                );
+                            const saldoMin =
+                                u - (
+                                    baseMin +
+                                    getWorkdayMin()
+                                );
 
-            saldo =
-                fromMin(saldoMin);
+                            saldo =
+                                fromMin(saldoMin);
 
-            saldoClass =
-                saldoMin >= 0
-                    ? 'positive'
-                    : 'negative';
+                            saldoClass =
+                                saldoMin >= 0
+                                    ? 'positive'
+                                    : 'negative';
+                        }
+                    }
+                }
+            }
         }
-    }
-}
-}
-		}
 
-let testoDettaglio = '-';
+        let testoDettaglio = '-';
 
-if (isFestivo) {
+        if (isFestivo) {
 
-    testoDettaglio = nomeFestivita;
+            testoDettaglio = nomeFestivita;
 
-}
-else if (note) {
+        }
+        else if (note) {
 
-    testoDettaglio =
-        note.replace(/'/g, '&apos;');
+            testoDettaglio =
+                note.replace(/'/g, '&apos;');
 
-}
+        }
 
         html += `
             <div class="${cssClass}"
@@ -1270,7 +1220,7 @@ ${record ? `
                     </div>
                 ` : ''}
 
-		   </div>
+           </div>
         `;
     }
 
@@ -1280,6 +1230,7 @@ ${record ? `
 
     container.innerHTML = html;
 }
+
 
 
 document.getElementById(
