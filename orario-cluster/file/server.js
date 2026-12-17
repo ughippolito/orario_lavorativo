@@ -369,7 +369,7 @@ app.post('/save-bulk', async (req, res) => {
 
         if (sede === 'Assenza') {
 
-            if (entrata !== '***' || uscita !== '***') {
+            if (entrata !== '-' || uscita !== '-') {
                 return res.status(400).json({
                     success: false,
                     error: `Orari non validi per assenza del ${date}`
