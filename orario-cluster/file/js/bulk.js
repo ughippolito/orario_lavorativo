@@ -23,8 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const anteprima = document.getElementById('periodo-anteprima');
 
     // Individua il modulo singolo tramite il contenitore esistente.
-    // Da verificare con l'HTML effettivo prima di collegare il selettore.
-    const moduloSingolo = null;
+    const moduloSingolo = document.getElementById('inserimento-singolo');
 
     function mostraSingolo() {
         moduloPeriodo.style.display = 'none';

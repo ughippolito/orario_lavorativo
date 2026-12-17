@@ -50,7 +50,7 @@ spec:
       containers:
         - name: workhours-frontend
           image: ughippo/gestione-orario:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
 
           envFrom:
           - configMapRef:
