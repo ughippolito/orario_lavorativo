@@ -148,20 +148,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const giorno = new Date(inizio);
         giorno.setDate(inizio.getDate() + i);
 
-        const settimana = giorno.getDay();
-
-        if (
-            escludiWeekend.checked &&
-            (settimana === 0 || settimana === 6)
-        ) {
-            continue;
-        }
-
         const dataISO = [
             giorno.getFullYear(),
             String(giorno.getMonth() + 1).padStart(2, '0'),
             String(giorno.getDate()).padStart(2, '0')
         ].join('-');
+
+        const settimana = giorno.getDay();
+        const isWeekend = (settimana === 0 || settimana === 6);
+        const { isFestivo } = typeof getFestivitaInfo === 'function'
+            ? getFestivitaInfo(giorno, dataISO)
+            : { isFestivo: false };
+
+        if (escludiWeekend.checked && (isWeekend || isFestivo)) {
+            continue;
+        }
 
         if (dateEsistenti.has(dataISO)) {
             duplicate.push(dataISO);
@@ -169,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
             nuove.push(dataISO);
         }
     }
-	
+
 	recordsDaInserire = nuove.map(date => ({
         date,
         entrata: sede.value === 'Assenza' ? '-' : entrata.value,

@@ -34,3 +34,45 @@ window.getPasqua = function(y) {
     return new Date(y, month - 1, day);
 };
 
+window.FESTIVI_FISSI = {
+    "01-01": "Capodanno",
+    "01-06": "Epifania",
+    "04-25": "Liberazione",
+    "05-01": "Lavoro",
+    "06-02": "Repubblica",
+    "06-29": "SS. Pietro e Paolo",
+    "08-15": "Ferragosto",
+    "10-04": "S. Francesco D'Assisi",
+    "11-01": "Ognissanti",
+    "12-08": "Immacolata",
+    "12-25": "Natale",
+    "12-26": "S. Stefano"
+};
+
+window.getFestivitaInfo = function(giornoDate, dataISO) {
+    const anno = giornoDate.getFullYear();
+    const monthDay = dataISO
+        ? dataISO.substring(5)
+        : `${pad(giornoDate.getMonth() + 1)}-${pad(giornoDate.getDate())}`;
+
+    if (window.FESTIVI_FISSI[monthDay]) {
+        return { isFestivo: true, nome: window.FESTIVI_FISSI[monthDay] };
+    }
+
+    if (typeof window.getPasqua === 'function') {
+        const pasqua = window.getPasqua(anno);
+        const pasquetta = new Date(pasqua);
+        pasquetta.setDate(pasqua.getDate() + 1);
+
+        if (giornoDate.toDateString() === pasqua.toDateString()) {
+            return { isFestivo: true, nome: 'Pasqua' };
+        }
+        if (giornoDate.toDateString() === pasquetta.toDateString()) {
+            return { isFestivo: true, nome: 'Pasquetta' };
+        }
+    }
+
+    return { isFestivo: false, nome: '' };
+};
+
+

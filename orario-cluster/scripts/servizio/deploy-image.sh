@@ -10,6 +10,8 @@ echo "📦 Aggiorno il deployment YAML..."
 kubectl apply -f $DEPLOYMENT_YAML
 kubectl rollout restart deployment $DEPLOYMENT_NAME -n $NAMESPACE
 
+kubectl rollout status deployment $DEPLOYMENT_NAME -n $NAMESPACE
+
 echo ""
 
 echo "🚀 Applicazione aggiornata!"
