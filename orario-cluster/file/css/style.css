@@ -539,4 +539,70 @@
     margin-bottom: 5px;
 }
 
+/* =====================================
+   INSERIMENTO MULTIPLO GIORNATE
+===================================== */
 
+.inserimento-mode {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.inserimento-mode .btn {
+    flex: 1;
+    min-width: 150px;
+}
+
+#inserimento-periodo {
+    margin-top: 20px;
+    padding: 20px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+}
+
+#inserimento-periodo h3 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.periodo-options {
+    margin-top: 20px;
+}
+
+.periodo-options label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.periodo-options input[type="checkbox"] {
+    width: auto;
+    height: auto;
+    margin: 0;
+}
+
+.periodo-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.periodo-anteprima {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    background: var(--surface);
+}
+
+@media (max-width: 600px) {
+    .periodo-actions .btn {
+        width: 100%;
+    }
+}

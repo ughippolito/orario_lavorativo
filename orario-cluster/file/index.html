@@ -40,6 +40,101 @@
         <main class="main-content">
             <section class="section">
                 <h2>Inserimento Dati</h2>
+                <!-- Selezione modalità inserimento -->
+                <div class="inserimento-mode">
+                
+                    <button
+                        type="button"
+                        id="btn-mode-singolo"
+                        class="btn btn-primary">
+                        📅 Giornata singola
+                    </button>
+                
+                    <button
+                        type="button"
+                        id="btn-mode-periodo"
+                        class="btn btn-secondary">
+                        📆 Periodo
+                    </button>
+                
+                </div>
+				<!-- Inserimento multiplo -->
+                <div id="inserimento-periodo" style="display:none;">
+                
+                    <h3>Inserimento multiplo giornate</h3>
+                
+                    <div class="form-grid">
+                
+                        <div class="form-row">
+                            <label for="periodo-inizio">Data inizio</label>
+                            <input type="date" id="periodo-inizio">
+                        </div>
+                
+                        <div class="form-row">
+                            <label for="periodo-fine">Data fine</label>
+                            <input type="date" id="periodo-fine">
+                        </div>
+                
+                        <div class="form-row">
+                            <label for="periodo-sede">Sede</label>
+                
+                            <select id="periodo-sede">
+                                <option value="">— seleziona —</option>
+                                <option value="Assenza">Assenza</option>
+                                <option value="Fuori Sede">Fuori Sede</option>
+                                <option value="In Sede">In Sede</option>
+                                <option value="Smart Working">Smart Working</option>
+                            </select>
+                        </div>
+                
+                        <div class="form-row">
+                            <label for="periodo-note">Note</label>
+                            <input
+                                type="text"
+                                id="periodo-note"
+                                placeholder="Es: Ferie">
+                        </div>
+                
+                    </div>
+                
+                    <div class="periodo-options">
+                
+                        <label>
+                            <input
+                                type="checkbox"
+                                id="periodo-escludi-weekend"
+                                checked>
+                
+                            Escludi sabati e domeniche
+                        </label>
+                
+                    </div>
+                
+                    <div class="periodo-actions">
+                
+                        <button
+                            type="button"
+                            id="btn-anteprima-periodo"
+                            class="btn btn-primary">
+                            VISUALIZZA ANTEPRIMA
+                        </button>
+                
+                        <button
+                            type="button"
+                            id="btn-annulla-periodo"
+                            class="btn btn-secondary">
+                            ANNULLA
+                        </button>
+                
+                    </div>
+                
+                    <div
+                        id="periodo-anteprima"
+                        class="periodo-anteprima"
+                        style="display:none;">
+                    </div>
+                
+                </div>
                 <div class="form-grid">
                     <div class="form-row"><label>Data</label><input type="date" id="data"></div>
                     <div class="form-row"><label>Entrata</label><input type="time" id="entrata"></div>
