@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e 
+set -e
 
 # --- CONFIGURAZIONE ---
 # 1. Usa il percorso assoluto della ROOT del tuo repository
@@ -31,18 +31,21 @@ cd "$REPO_ROOT"
 # --- LOGICA GITHUB ---
 echo "📖 4. Controllo modifiche Git..."
 
+CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
 # Aggiungiamo i file per vedere se c'è qualcosa di nuovo
 git add .
 
-git config user.email "ughippo@example.com"
-git config user.name "ughippo"
+# Committa solo se ci sono effettivamente file modificati
+if ! git diff --cached --quiet; then
+  git commit -m "Update Image: $(date +'%Y-%m-%d %H:%M:%S')"
+else
+  echo "ℹ️ Nessuna modifica da committare su Git."
+fi
 
-git commit -m "Update Image: $(date +'%Y-%m-%d %H:%M:%S')"
-   
-# Se hai configurato il Token come ti ho suggerito prima, 
-# questo comando non chiederà password.
-git push origin main --force
-echo "✅ GitHub aggiornato!"
+git push origin "$CURRENT_BRANCH"
 
+echo "✅ GitHub aggiornato sul branch $CURRENT_BRANCH!"
 echo ""
 echo "✨ Operazione completata con successo!"
+
