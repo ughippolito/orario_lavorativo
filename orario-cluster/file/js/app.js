@@ -1038,7 +1038,7 @@ function renderCalendar() {
             "06-02": "Repubblica",
             "06-29": "SS. Pietro e Paolo",
             "08-15": "Ferragosto",
-			"10-04": "S. Francesco D'Assisi",
+	    "10-04": "S. Francesco D'Assisi",
             "11-01": "Ognissanti",
             "12-08": "Immacolata",
             "12-25": "Natale",

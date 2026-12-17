@@ -191,8 +191,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const riepilogo = document.createElement('p');
 
-    const entrataRecord = sede.value === 'Assenza' ? '***' : entrata.value;
-    const uscitaRecord = sede.value === 'Assenza' ? '***' : uscita.value;
+    const entrataRecord = sede.value === 'Assenza' ? '-' : entrata.value;
+    const uscitaRecord = sede.value === 'Assenza' ? '-' : uscita.value;
 
     riepilogo.textContent =
        `Sede: ${sede.value} | ` +
