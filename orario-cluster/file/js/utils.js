@@ -75,4 +75,19 @@ window.getFestivitaInfo = function(giornoDate, dataISO) {
     return { isFestivo: false, nome: '' };
 };
 
+window.NOMI_MESI = [
+    'Gennaio',
+    'Febbraio',
+    'Marzo',
+    'Aprile',
+    'Maggio',
+    'Giugno',
+    'Luglio',
+    'Agosto',
+    'Settembre',
+    'Ottobre',
+    'Novembre',
+    'Dicembre'
+];
+
 

@@ -946,20 +946,7 @@ function renderCalendar() {
             new Date().getFullYear();
     }
 
-    const nomiMesi = [
-        'Gennaio',
-        'Febbraio',
-        'Marzo',
-        'Aprile',
-        'Maggio',
-        'Giugno',
-        'Luglio',
-        'Agosto',
-        'Settembre',
-        'Ottobre',
-        'Novembre',
-        'Dicembre'
-    ];
+    window.NOMI_MESI[mese - 1]
 
     const firstDay =
         new Date(
