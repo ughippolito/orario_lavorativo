@@ -172,8 +172,8 @@ document.addEventListener('DOMContentLoaded', () => {
 	
 	recordsDaInserire = nuove.map(date => ({
         date,
-        entrata: sede.value === 'Assenza' ? '***' : entrata.value,
-        uscita: sede.value === 'Assenza' ? '***' : uscita.value,
+        entrata: sede.value === 'Assenza' ? '-' : entrata.value,
+        uscita: sede.value === 'Assenza' ? '-' : uscita.value,
         sede: sede.value,
         note: note.value || ''
     }));
@@ -292,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dataFine.value = '';
             sede.value = '';
             note.value = '';
-    	entrata.value = '';
+    	    entrata.value = '';
             uscita.value = '';
             aggiornaCampiOrario();
         
