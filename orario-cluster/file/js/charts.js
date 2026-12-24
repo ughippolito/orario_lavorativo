@@ -53,13 +53,38 @@ function updateCharts(presenza, smartWorking, assenze) {
         right: 15
     }
 },	
+	plugins: {
+    legend: {
+        position: 'right'
+    },
 
-            plugins: {
+    tooltip: {
+        callbacks: {
+            label: function(context) {
 
-                legend: {
-                    position: 'right'
-                }
+                const valore = context.parsed;
+
+                const totale = context.dataset.data.reduce(
+                    (somma, numero) => somma + Number(numero),
+                    0
+                );
+
+                const percentuale = totale > 0
+                    ? (valore / totale) * 100
+                    : 0;
+
+                const percentualeFormattata =
+                    percentuale.toLocaleString('it-IT', {
+                        minimumFractionDigits: 1,
+                        maximumFractionDigits: 1
+                    });
+
+                return `${context.label}: ${valore} giornate (${percentualeFormattata}%)`;
             }
+        }
+    }
+}
+
         }
     });
 }

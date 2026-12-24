@@ -10,15 +10,18 @@ if [ -z "$RUNNING_CONTAINERS" ]; then
         echo "Cluster $CLUSTER_NAME già fermo."
         echo ""
 else
-        echo ""
-        echo "==== Arresto controllato del cluster k3d: ${CLUSTER_NAME} ===="
+	echo ""
+	echo "==== Arresto controllato del cluster k3d: ${CLUSTER_NAME} ===="
+
+	echo ""
+	echo "Stato iniziale:"
+	kubectl get nodes -o wide 2>/dev/null || echo "Impossibile contattare il cluster"
+	kubectl get pod -o wide -n gestione-orario 2>/dev/null || true
+	kubectl get pod -o wide -n postgres 2>/dev/null || true
+
+	echo ""
+	echo "Arresto cluster..."
 	k3d cluster stop "${CLUSTER_NAME}"
-        echo ""
-        echo "Stato iniziale:"
-        kubectl get nodes -o wide 2>/dev/null || echo "Impossibile contattare il cluster (già irraggiungibile)"
-        kubectl get pod -o wide -n gestione-orario 2>/dev/null || true
-        echo ""
-        echo "Arresto cluster..."
 	echo ""
 	docker rm -f cluster-maintenance >/dev/null 2>&1 || true
 	docker run -d \
