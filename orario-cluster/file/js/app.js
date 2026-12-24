@@ -504,36 +504,93 @@ const selectMinuti = document.getElementById('filter-minuti-lavoro');
             }
         };
 
-        window.openCalendarDay = function(data) {
+	window.openCalendarDay = function(data) {
 
-    const record =
-        records.find(
-            r => r.date === data
+		    // Verifica sabato, domenica e festività
+    const dataObj = new Date(data + 'T12:00:00');
+
+    const giornoSettimana = dataObj.getDay();
+
+    const isWeekend =
+        giornoSettimana === 0 ||
+        giornoSettimana === 6;
+
+    const festivita =
+        typeof window.getFestivitaInfo === 'function'
+            ? window.getFestivitaInfo(dataObj, data)
+            : { isFestivo: false, nome: '' };
+
+    if (isWeekend || festivita.isFestivo) {
+
+        const motivi = [];
+
+        if (giornoSettimana === 6) {
+            motivi.push('sabato');
+        }
+
+        if (giornoSettimana === 0) {
+            motivi.push('domenica');
+        }
+
+        if (festivita.isFestivo) {
+            motivi.push(festivita.nome || 'giorno festivo');
+        }
+
+        const conferma = window.confirm(
+            `Attenzione: il ${data.split('-').reverse().join('/')} ` +
+            `è ${motivi.join(' e ')}.\n\n` +
+            `Vuoi comunque aprire questa giornata?`
         );
 
-    if (!record) {
-        return;
+        if (!conferma) {
+            return;
+        }
     }
 
-    editRow(data);
+    const record = records.find(r => r.date === data);
 
-    currentView = 'table';
+    // Attiva sempre la modalità Giornata singola
+    const btnSingolo = document.getElementById('btn-mode-singolo');
 
-    document.getElementById(
-        'table-view'
-    ).style.display = 'block';
+    if (btnSingolo) {
+        btnSingolo.click();
+    }
 
-    document.getElementById(
-        'calendar-view'
-    ).style.display = 'none';
+    if (record) {
 
-    document.getElementById(
-        'btn-view-table'
-    ).className = 'btn btn-primary';
+        // Giornata già registrata: carica i dati esistenti
+        editRow(data);
 
-    document.getElementById(
-        'btn-view-calendar'
-    ).className = 'btn btn-secondary';
+    } else {
+
+        // Giornata vuota: pulisce il modulo
+        resetForm();
+
+        // Imposta la data selezionata
+        document.getElementById('data').value = data;
+    }
+
+    // Mantiene la visualizzazione Calendario
+    currentView = 'calendar';
+
+    document.getElementById('table-view').style.display = 'none';
+    document.getElementById('calendar-view').style.display = 'block';
+
+    document.getElementById('btn-view-table').className =
+        'btn btn-secondary';
+
+    document.getElementById('btn-view-calendar').className =
+        'btn btn-primary';
+
+    // Scorre fino al modulo Inserimento Dati
+    const modulo = document.getElementById('inserimento-singolo');
+
+    if (modulo) {
+        modulo.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
 };
 
         window.deleteRow = async (d) => {
@@ -1182,11 +1239,8 @@ function renderCalendar() {
         clearCalendarDetail()
      "
 
-${record ? `
-    onclick="openCalendarDay('${dataCompleta}')"
-` : ''}
-
-     style="${record ? 'cursor:pointer;' : ''}">
+onclick="openCalendarDay('${dataCompleta}')"
+style="cursor:pointer;">
 
                 <div class="calendar-day-number">
                     ${giorno}
