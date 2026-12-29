@@ -74,7 +74,7 @@ const selectMinuti = document.getElementById('filter-minuti-lavoro');
             }
         });
 
-        let currentView = 'table';
+        let currentView = 'calendar';
 
         let currentPage = 1;
         let pageSize = APP_CONFIG.DEFAULT_PAGE_SIZE;
@@ -103,6 +103,7 @@ const selectMinuti = document.getElementById('filter-minuti-lavoro');
             updateHeaderLabels();
             updateFilterInteractivity();
             refreshUI();
+	    renderCalendar();
             document.getElementById('theme-toggle').innerHTML = "☀️ Light Mode";
             setInterval(updateClock, 1000);
         }
@@ -441,6 +442,10 @@ const selectMinuti = document.getElementById('filter-minuti-lavoro');
             if(!rec.date) return alert("Data mancante");
             await apiSaveRecord(rec);
             resetForm(); await loadInitialData();
+	    // Aggiorna il calendario se è la vista attiva
+	    if (currentView === 'calendar') {
+    	    renderCalendar();
+	    }	
         };
 
         document.getElementById('btn-elimina-tutto').onclick = async () => {
